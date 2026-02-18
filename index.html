@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEATRIUM - Controle de Presença</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<style>
+body { font-family: Arial; background:#f4f6f9; padding:15px; }
+h2 { text-align:center; }
+select, input, button {
+    width:100%;
+    padding:10px;
+    margin:6px 0;
+}
+.func {
+    background:white;
+    padding:8px;
+    margin:5px 0;
+    border-radius:6px;
+    display:flex;
+    justify-content:space-between;
+}
+button {
+    background:#003366;
+    color:white;
+    border:none;
+    border-radius:6px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>SEATRIUM<br>Controle de Presença</h2>
+
+<label>Área:</label>
+<select id="area" onchange="carregar()">
+<option value="Solda">Solda</option>
+<option value="Tubulação">Tubulação</option>
+</select>
+
+<label>Data:</label>
+<input type="date" id="data">
+
+<div id="lista"></div>
+
+<button onclick="salvar()">💾 Salvar</button>
+<button onclick="exportar()">📊 Exportar Excel</button>
+
+<script>
+
+document.getElementById("data").valueAsDate = new Date();
+
+const funcionarios = `ABIMAEL DA SILVA BARBOSA
+ACAUA GOMES DOS SANTOS
+ADILSON DA HORA SANTOS
+EDILSON DIMAS SANTANA
+ALAN GONCALVES CLAUDINO DE FREITAS
+ALDAIR JOSE PEREIRA
+ALESSANDRO DE RESENDE SANTOS
+PATRICK RUI HARDUIM CORREIA
+ALEXSANDRO FIGUEIREDO DOS SANTOS
+ALLAN DE OLIVEIRA IGNACIO
+ANDERSON CONCEICAO DOS SANTOS
+ANDERSON MENEZES DE OMENA
+ANDERSON SOARES JARDIM
+CRISTIANO FERNANDO DA SILVA CASTRO
+ANILTON SANTOS DE AQUINO
+ANTONIO CARLOS DA ROSA NEVES
+ANTONIO FERREIRA DOS SANTOS ROSA
+DAVID RAICH MODESTO
+ANTONIO JORGE SOUZA DO CARMO
+ANTONIO MARCOS DOS SANTOS VITAL
+ARIELSON SOUZA DE JESUS
+BRUNO FERMINO
+CARLOS ANTONIO MOREIRA DA ROSA
+CARLOS EDUARDO DA SILVA DE MORAIS
+CARLOS MAGNO SILVARES VALENTIM
+CARLOS SILVESTRE CONCEICAO DA SILVA
+CELESTINO SILVA TIBULTINO FILHO
+EVANDO PEREIRA ROCHA
+CLAUDIMAR JOSE LOPES
+CLAUDIO DEODATO SANTOS
+CLAUDIO EDUARDO MATOS LYRIO
+CLEBSON BATISTA BARBOSA
+EVERTON LEITE BARBOSA
+CRISTIANO FRANCO DE MOURA
+DAMIAO BRAZ DOS SANTOS
+GILCIMAR CUSTODIO DA CRUZ
+JOELIA BRITO DA SILVA
+DIANA ALEXANDRE DOS SANTOS
+LUIZ EDUARDO LOPES ELIOTERIO
+DILTON PEREIRA ALEXANDRE
+MANOEL EUZEBIO COUTINHO
+EDMILSON DE ARAUJO SILVA
+EDNA RIBEIRO
+EDNO EZEQUIEL CAMPOS
+EDSON CLAUDIANO DE MEDEIROS
+EDSON RAMOS GARCIA
+EDUARDO DA SILVA
+EDUARDO GIOVANI LIMA
+EDVAN SOUSA SILVA
+ELAINE NEVES TRINDADE`;
+
+let status = {};
+
+function carregar(){
+let lista = document.getElementById("lista");
+lista.innerHTML="";
+status={};
+
+funcionarios.split("\n").forEach(nome=>{
+if(nome.trim()!=""){
+status[nome]="Presente";
+lista.innerHTML+=`
+<div class="func">
+<span>${nome}</span>
+<select onchange="status['${nome}']=this.value">
+<option value="Presente">Presente</option>
+<option value="Falta">Falta</option>
+</select>
+</div>`;
+}
+});
+}
+
+carregar();
+
+function salvar(){
+localStorage.setItem("presenca", JSON.stringify(status));
+alert("Salvo com sucesso!");
+}
+
+function exportar(){
+let data = document.getElementById("data").value;
+let dados=[];
+for(let nome in status){
+dados.push({
+Data:data,
+Nome:nome,
+Status:status[nome]
+});
+}
+let ws=XLSX.utils.json_to_sheet(dados);
+let wb=XLSX.utils.book_new();
+XLSX.utils.book_append_sheet(wb,ws,"Presenca");
+XLSX.writeFile(wb,"Presenca_SEATRIUM.xlsx");
+}
+
+</script>
+
+</body>
+</html>
